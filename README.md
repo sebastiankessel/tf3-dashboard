@@ -218,7 +218,7 @@ The game's userdata folder is found in Steam's `userdata` folder or in `~/Librar
 - **Top bar** — the name of the savegame you are playing, found in the game's save folder (needs Python 3.14, as
   bundled in the Windows release, or the `zstd` program; nothing is shown when no save matches).
 - **Settings ▸ General ▸ Appearance** — Dark (default), Light or Auto (follows the system). The map keeps its colours.
-- Languages: English, French, German, Brazilian Portuguese, Russian, partial Chinese — follows the game language automatically.
+- Languages: English, French, German, Brazilian Portuguese, Russian, partial Chinese — follows the game language automatically. Units follow the game's Distance and Speed Units option (metric or imperial: mph, mi, ft); weights stay in tonnes, as in the game.
 
 ## Configuration
 
@@ -242,9 +242,15 @@ Linux paths are written as they are: `"export_dir": "/home/<you>/Games/Heroic/Pr
 Mod settings (in-game): fast interval (time, finances, alerts, vehicles — default 2 s), slow interval (lines,
 stations, towns, industries — default 30 s), export vehicles on/off, accept commands on/off, debug log.
 
-In the game, a small **(i)** button in the mod button area (top left, next to the layers button) shows the state of
-the export: green = running, red = the game could not write the files (with what to do), grey = starting; the window
-also shows the export folder, when the companion was last seen, and the current settings (mod revision 10+).
+In the game, the **Dashboard** button in the game bar at the bottom (mod revision 33+) opens
+the Dashboard window: the state of the export (green = running, red = the game could not write the files, with what
+to do, grey = starting), the export folder and when the companion was last seen; a switch for each costly part of
+the export (vehicles, lines/stations/towns/industries, the map parts, finance journal, vehicle catalogue, long
+vehicle check) with its measured cost per frame, and **Refresh now** (one full collection, paused parts included);
+and the settings chosen at load. Pauses hold for the running game only, nothing goes into the savegame. Time, money,
+alerts, the camera and the dashboard's commands never pause. While a part is paused the button's open highlight blinks slowly,
+faster when everything is paused; it turns red when the export fails. The same switches are in the companion's Settings, without needing *Permit game
+control*.
 
 ## Performance and privacy
 
@@ -258,7 +264,8 @@ also shows the export folder, when the companion was last seen, and the current 
   the mod is not where the lag comes from. On the browser side, the live map with 1200 vehicles cost about 1.7 CPU
   cores, the other pages 0.2-0.3: switch the map off (round switch at the start of the Map toolbar) when you do not
   look at it - this also pauses the game's map-only work - or minimise the dashboard (a hidden tab does not refresh).
-  Keep *Debug log* off.
+  Keep *Debug log* off. When you do not look at the second screen for a while, pause the costly parts in the
+  Dashboard window (game bar, mod revision 33+) instead of removing the mod from the save.
 - The database keeps per-snapshot detail for 2 hours, then one point per real minute (fleet and finance forever,
   each vehicle for 7 days) and one point per game day for lines, towns, stations and industries, kept for as long
   as the save exists - like the game's own logbooks. It compacts itself once an hour, so it stays in the tens of
@@ -268,7 +275,11 @@ also shows the export folder, when the companion was last seen, and the current 
 - The server listens on `127.0.0.1` only. Commands are refused from any other address, and from other websites
   open in the same browser (a request must come from the dashboard's own page).
 - The game icons are extracted from **your** game installation at first start (`dashboard/extract_icons.py`); they
-  are not redistributed.
+  are not redistributed. The console shows the progress. Vehicles get two pictures: the small side view (72x40) for
+  lists and the medium one (208x112) for the whole train in the vehicle detail. The game also has a larger shop
+  picture (313x230), but it is not extracted on purpose: on the base game alone it takes about 490 MB and 48 s
+  instead of about 15 MB and 2 s (measured), and players with many vehicle mods would get much more. A full
+  extraction here (base game, DLCs and 697 mod vehicles) took 9 s and 34 MB for the medium pictures.
 
 ## Repository layout
 
@@ -300,7 +311,7 @@ welcome too. Two files, no build step:
   Add an `<option value="es">Español</option>` in the `#lang` select of `dashboard/static/index.html`. For Chinese,
   the `zh` block at the end of the file already exists: add the missing keys to it (any key not listed falls back
   to English).
-- `mod/tf3_dashboard_export/strings.json` — the mod settings and the in-game status window (27 strings). Same idea;
+- `mod/tf3_dashboard_export/strings.json` — the mod settings and the in-game Dashboard window (64 strings). Same idea;
   the block name is the game's locale code (`zh_CN`, `es`, ...).
 
 `node test\i18ncheck.js` lists any key missing or left empty. Open a pull request, or if git is not your thing, post

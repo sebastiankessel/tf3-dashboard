@@ -2,6 +2,21 @@
 
 Mod revision and companion version are released together (see README, Install). Public notes on mod.io carry the latest entry only.
 
+## Companion 0.23.0 - 10 December 2026 (mod revision 33)
+
+- Dashboard window in the game. The mod's button moves to the game bar at the bottom and opens a window in the look of our mods: state of the export, a switch for each costly part with its measured cost per frame, "Refresh now", and the settings chosen at load. Paused parts: vehicles, lines/stations/towns/industries (the slow cycle), the three map parts, the finance journal, the vehicle catalogue and the long vehicle check. Time, money, alerts, the camera and the dashboard's commands always keep running, so the dashboard can still point at a line or a vehicle. Pauses hold for this game only and nothing goes into the savegame: the next load starts again from the mod settings. While something is paused its open highlight blinks slowly, faster when everything is paused, and it turns red when the export fails. Thanks to bottle405 for the idea.
+- The "Status button: Shown / Hidden" setting is gone: the button is now how the mod is controlled.
+- Companion: the same switches in Settings, now including vehicles and the slow cycle, and they no longer need "Permit game control" (they change when the mod works, never the game). The Map switch pauses the map parts the same way. A bar under the figures says what is paused, with a "Refresh now" button: one full collection, then the parts stay paused.
+- Mod revision 33 works with older companions (they ignore the new switches); companion 0.23.0 falls back to the old command with older mod revisions.
+
+## Companion 0.22.0 - 7 December 2026 (mod revision 32)
+
+- Units follow the game. Mod revision 32 exports the game's "Distance and Speed Units" option (`api.util.getAppConfig().distanceSpeedUnit`, read the same way as the game's own UI scripts). Set to Imperial, the dashboard shows speeds in mph, distances in miles, platform and train lengths, ruler heights and short ruler distances in feet, town areas in mi², the map scale bar as 1 mi, and the Excel export uses the same units. The "Stuck" tooltip gives its threshold as 1 mph, and the camera views show their position and distance in the same units. Weights stay in tonnes, as in the game: the option only covers distances and speeds. No dashboard setting to add. Thanks to Maverick_Mach10 for the request and the list of places to change.
+- Lists and detail panes: scrolling past the end of a list with the mouse wheel no longer scrolls the page, which moved the detail pane next to it. Thanks to egamar for the report.
+- Vehicle detail: the row showing the whole train no longer gets squeezed to an empty strip when the detail pane is long.
+- Vehicle detail: the whole train is drawn from the game's medium side views (208x112 instead of 72x40), so it is sharp at that size. The icons are extracted again at the first start (a few seconds, progress shown in the console; about 35 MB more with many vehicle mods). The game's larger shop pictures are not used on purpose: they would make the icon folder about 30 times bigger (about 490 MB for the base game alone), more with vehicle mods.
+- Mod revision 32 needs nothing new from older companions (they ignore the units and keep metric); companion 0.22.0 shows metric with older mod revisions.
+
 ## Companion 0.21.0 - 4 December 2026 (mod revision 31 unchanged)
 
 - Top bar: the name of the save you are playing now shows next to "TF3 Dashboard" (for example "Emerald Shores"). The mod does not export it, so the companion finds it in the game's save folder: it reads the saves in the background, newest first, until one holds this game's town names, which tells the save apart even when several saves start from the same map. Until then, and if no save matches, it takes the autosave whose game date is closest before the current one, else the most recent manual or recovery save. Each save takes about a second to read and does not hold up the dashboard. When no name can be found, nothing is shown. Reading the saves needs Python 3.14, or the `zstd` program on older Pythons.

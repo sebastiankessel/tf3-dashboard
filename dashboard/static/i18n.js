@@ -2,6 +2,7 @@
    localStorage, or the browser. Add a language: copy the "en" block and translate. */
 window.I18N = {
   en: {
+    feat_n_slow: "Lines, stations, towns, industries", feat_d_slow: "Every table and card. Paused: they show the last collection.", feat_n_veh: "Vehicles", feat_d_veh: "Position, speed, load and state of every vehicle. Paused: shown as they were; camera and commands still work.", paused_bar: "Paused in the game: {list}. The pages show the last collection.", paused_refresh: "Refresh now", paused_refreshing: "Refreshing...", feat_via_hint: "Switch here or in the Dashboard window in the game (button in the game bar at the bottom). For this game only.",
     _locale: "en-GB", _months: ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     // top bar
     kpi_date: "Date", kpi_vehicles: "Vehicles", kpi_fill: "Load factor", kpi_maint: "Condition", kpi_alerts: "Alerts", kpi_transported: "Transported", kpi_balance: "Balance",
@@ -38,7 +39,7 @@ window.I18N = {
     fleet_in_service: "Fleet in service", samples: "{n} samples", by_carrier: "By carrier", alerts: "Alerts", none: "none",
     fill_speed: "Load factor & average speed", watch_idle: "To watch", worn_first: "Wear — service first",
     stuck_title: "Stuck en route", stuck_sub: "speed zero for > 20 s", lines_unhappy: "Most unhappy lines", lines_late: "Most late cargo lines", lines_late_sub: "late / delivered", lines_loaded: "Busiest lines", stations_busy: "Busiest stations", stations_busy_sub: "waiting / capacity", export_errors: "Export errors",
-    th_veh: "Veh.", th_en_route: "En route", th_terminal: "Loading", th_depot: "Depot", th_fill: "Load", th_cond: "Condition", th_avg_speed: "Avg speed", th_idle: "Stuck", th_stuck_tip: "En route but standing still (below 2 km/h): traffic jam, signal, blocked path. Vehicles loading at a stop are not counted. Click a number to list the vehicles.", drill_clear: "Show all vehicles again", goto_line: "Open the line", goto_station: "Open the station",
+    th_veh: "Veh.", th_en_route: "En route", th_terminal: "Loading", th_depot: "Depot", th_fill: "Load", th_cond: "Condition", th_avg_speed: "Avg speed", th_idle: "Stuck", th_stuck_tip: "En route but standing still (below {v}): traffic jam, signal, blocked path. Vehicles loading at a stop are not counted. Click a number to list the vehicles.", drill_clear: "Show all vehicles again", goto_line: "Open the line", goto_station: "Open the station",
     everyone_moving: "Everyone is moving.", none_stuck: "No stuck vehicle.", all_good: "All good.", stuck_n: "{n} samples at 0", idle_days: "{n} d idle",
     no_line: "no line", stopped: "stopped", seen_n: "seen {n}×", new: "new", since: "since {ago}", stop_n: "stop {n}", units_n: "{n} units", by_id: "by #{id}",
     state_cond: "{n} % condition",
@@ -165,6 +166,7 @@ window.I18N = {
   },
 
   ru: {
+    feat_n_slow: "Линии, станции, города, предприятия", feat_d_slow: "Все таблицы и карточки. Пауза: показан последний сбор.", feat_n_veh: "Транспорт", feat_d_veh: "Положение, скорость, загрузка и состояние каждого транспорта. Пауза: показано как было; камера и команды работают.", paused_bar: "На паузе в игре: {list}. Страницы показывают последний сбор.", paused_refresh: "Обновить сейчас", paused_refreshing: "Обновление...", feat_via_hint: "Переключайте здесь или в окне Dashboard в игре (кнопка на нижней панели). Только для этой игры.",
     _locale: "ru-RU", _months: ["", "янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
     // top bar
     kpi_date: "Дата", kpi_vehicles: "Транспорт", kpi_fill: "Загрузка", kpi_maint: "Состояние", kpi_alerts: "Оповещения", kpi_transported: "Перевезено", kpi_balance: "Баланс",
@@ -201,7 +203,7 @@ window.I18N = {
     fleet_in_service: "Парк в работе", samples: "точек: {n}", by_carrier: "По видам транспорта", alerts: "Оповещения", none: "нет",
     fill_speed: "Загрузка и средняя скорость", watch_idle: "Под наблюдением", worn_first: "Износ — сначала обслуживание",
     stuck_title: "Застряли в пути", stuck_sub: "нулевая скорость дольше 20 с", lines_unhappy: "Самые недовольные линии", lines_late: "Линии с наибольшими опозданиями груза", lines_late_sub: "опоздания / доставлено", lines_loaded: "Самые загруженные линии", stations_busy: "Самые загруженные станции", stations_busy_sub: "ожидание / вместимость", export_errors: "Ошибки экспорта",
-    th_veh: "Ед.", th_en_route: "В пути", th_terminal: "Погрузка", th_depot: "В депо", th_fill: "Загрузка", th_cond: "Состояние", th_avg_speed: "Ср. скорость", th_idle: "Застряли", th_stuck_tip: "В пути, но стоят (меньше 2 км/ч): пробка, сигнал, перекрытый путь. Транспорт на погрузке не учитывается. Нажмите на число, чтобы увидеть список.", drill_clear: "Снова показать весь транспорт", goto_line: "Открыть линию", goto_station: "Открыть станцию",
+    th_veh: "Ед.", th_en_route: "В пути", th_terminal: "Погрузка", th_depot: "В депо", th_fill: "Загрузка", th_cond: "Состояние", th_avg_speed: "Ср. скорость", th_idle: "Застряли", th_stuck_tip: "В пути, но стоят (меньше {v}): пробка, сигнал, перекрытый путь. Транспорт на погрузке не учитывается. Нажмите на число, чтобы увидеть список.", drill_clear: "Снова показать весь транспорт", goto_line: "Открыть линию", goto_station: "Открыть станцию",
     everyone_moving: "Все в движении.", none_stuck: "Застрявших нет.", all_good: "Всё в порядке.", stuck_n: "точек с нулём: {n}", idle_days: "простой: {n} дн.",
     no_line: "без линии", stopped: "остановлен", seen_n: "видено {n}×", new: "новый", since: "уже {ago}", stop_n: "остановка {n}", units_n: "ед.: {n}", by_id: "по #{id}",
     state_cond: "состояние {n} %",
@@ -326,6 +328,7 @@ window.I18N = {
     town_problem: { 0: "не соединён", 1: "слишком длинный" },
   },
   fr: {
+    feat_n_slow: "Lignes, gares, villes, industries", feat_d_slow: "Tous les tableaux et fiches. En pause : ils montrent la dernière collecte.", feat_n_veh: "Véhicules", feat_d_veh: "Position, vitesse, charge et état de chaque véhicule. En pause : montrés tels qu'ils étaient ; la caméra et les commandes marchent toujours.", paused_bar: "En pause dans le jeu : {list}. Les pages montrent la dernière collecte.", paused_refresh: "Rafraîchir", paused_refreshing: "Rafraîchissement...", feat_via_hint: "À changer ici ou dans la fenêtre Dashboard du jeu (bouton dans la barre du bas). Pour cette partie seulement.",
     _locale: "fr-CH", _months: ["", "jan", "fév", "mar", "avr", "mai", "jun", "jul", "aoû", "sep", "oct", "nov", "déc"],
     kpi_date: "Date", kpi_vehicles: "Véhicules", kpi_fill: "Remplissage", kpi_maint: "État technique", kpi_alerts: "Alertes", kpi_transported: "Transporté", kpi_balance: "Trésorerie",
     sim_speed: "Vitesse de simulation", calendar_speed: "Vitesse du calendrier", pause: "pause", speed_x: "×{n}", en_route: "en route", at_terminal: "en chargement", in_depot: "dépôt", no_path: "sans chemin", seats: "{a} / {b} places",
@@ -358,7 +361,7 @@ window.I18N = {
     fleet_in_service: "Flotte en service", samples: "{n} relevés", by_carrier: "Par transporteur", alerts: "Alertes", none: "aucune",
     fill_speed: "Remplissage & vitesse moyenne", watch_idle: "À surveiller", worn_first: "Usure — à réviser en premier",
     stuck_title: "Bloqués en route", stuck_sub: "vitesse nulle depuis > 20 s", lines_unhappy: "Lignes les plus mécontentes", lines_late: "Lignes au cargo le plus en retard", lines_late_sub: "en retard / livré", lines_loaded: "Lignes les plus chargées", stations_busy: "Gares les plus chargées", stations_busy_sub: "en attente / capacité", export_errors: "Erreurs d'export",
-    th_veh: "Véh.", th_en_route: "En route", th_terminal: "En chargement", th_depot: "Dépôt", th_fill: "Remplissage", th_cond: "État", th_avg_speed: "Vit. moy.", th_idle: "Bloqués", th_stuck_tip: "En route mais à l\u2019arrêt (moins de 2 km/h) : bouchon, signal, voie bloquée. Les véhicules en chargement ne sont pas comptés. Clique sur un nombre pour voir les véhicules.", drill_clear: "Réafficher tous les véhicules", goto_line: "Ouvrir la ligne", goto_station: "Ouvrir la gare",
+    th_veh: "Véh.", th_en_route: "En route", th_terminal: "En chargement", th_depot: "Dépôt", th_fill: "Remplissage", th_cond: "État", th_avg_speed: "Vit. moy.", th_idle: "Bloqués", th_stuck_tip: "En route mais à l\u2019arrêt (moins de {v}) : bouchon, signal, voie bloquée. Les véhicules en chargement ne sont pas comptés. Clique sur un nombre pour voir les véhicules.", drill_clear: "Réafficher tous les véhicules", goto_line: "Ouvrir la ligne", goto_station: "Ouvrir la gare",
     everyone_moving: "Tout le monde roule.", none_stuck: "Aucun véhicule bloqué.", all_good: "Tout roule.", stuck_n: "{n} relevés à 0", idle_days: "{n} j immobile",
     no_line: "sans ligne", stopped: "arrêté", seen_n: "vu {n}×", new: "nouveau", since: "depuis {ago}", stop_n: "arrêt {n}", units_n: "{n} unités", by_id: "par #{id}",
     state_cond: "{n} % état",
@@ -473,6 +476,7 @@ window.I18N = {
   },
 
   de: {
+    feat_n_slow: "Linien, Stationen, Städte, Industrien", feat_d_slow: "Alle Tabellen und Karten. Pausiert: sie zeigen die letzte Sammlung.", feat_n_veh: "Fahrzeuge", feat_d_veh: "Position, Tempo, Ladung und Zustand jedes Fahrzeugs. Pausiert: wie zuletzt gezeigt; Kamera und Befehle funktionieren weiter.", paused_bar: "Im Spiel pausiert: {list}. Die Seiten zeigen die letzte Sammlung.", paused_refresh: "Jetzt aktualisieren", paused_refreshing: "Wird aktualisiert...", feat_via_hint: "Hier umschalten oder im Dashboard-Fenster im Spiel (Schaltfläche in der Spielleiste unten). Nur für dieses Spiel.",
     _locale: "de-CH", _months: ["", "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
     kpi_date: "Datum", kpi_vehicles: "Fahrzeuge", kpi_fill: "Auslastung", kpi_maint: "Zustand", kpi_alerts: "Warnungen", kpi_transported: "Befördert", kpi_balance: "Kontostand",
     sim_speed: "Simulationsgeschwindigkeit", calendar_speed: "Kalendergeschwindigkeit", pause: "Pause", speed_x: "×{n}", en_route: "unterwegs", at_terminal: "beim Laden", in_depot: "Depot", no_path: "kein Weg", seats: "{a} / {b} Plätze",
@@ -505,7 +509,7 @@ window.I18N = {
     fleet_in_service: "Flotte im Einsatz", samples: "{n} Messungen", by_carrier: "Nach Verkehrsträger", alerts: "Warnungen", none: "keine",
     fill_speed: "Auslastung & Durchschnittsgeschwindigkeit", watch_idle: "Beobachten", worn_first: "Verschleiss — zuerst warten",
     stuck_title: "Unterwegs blockiert", stuck_sub: "Geschwindigkeit null seit > 20 s", lines_unhappy: "Unzufriedenste Linien", lines_late: "Linien mit der meisten verspäteten Fracht", lines_late_sub: "verspätet / geliefert", lines_loaded: "Am stärksten ausgelastete Linien", stations_busy: "Meistbelegte Stationen", stations_busy_sub: "wartend / Kapazität", export_errors: "Exportfehler",
-    th_veh: "Fzg.", th_en_route: "Unterwegs", th_terminal: "Beim Laden", th_depot: "Depot", th_fill: "Auslastung", th_cond: "Zustand", th_avg_speed: "Ø Tempo", th_idle: "Blockiert", th_stuck_tip: "Unterwegs, aber stehend (unter 2 km/h): Stau, Signal, blockierter Weg. Fahrzeuge beim Laden zählen nicht. Auf eine Zahl klicken, um die Fahrzeuge zu sehen.", drill_clear: "Wieder alle Fahrzeuge zeigen", goto_line: "Linie öffnen", goto_station: "Station öffnen",
+    th_veh: "Fzg.", th_en_route: "Unterwegs", th_terminal: "Beim Laden", th_depot: "Depot", th_fill: "Auslastung", th_cond: "Zustand", th_avg_speed: "Ø Tempo", th_idle: "Blockiert", th_stuck_tip: "Unterwegs, aber stehend (unter {v}): Stau, Signal, blockierter Weg. Fahrzeuge beim Laden zählen nicht. Auf eine Zahl klicken, um die Fahrzeuge zu sehen.", drill_clear: "Wieder alle Fahrzeuge zeigen", goto_line: "Linie öffnen", goto_station: "Station öffnen",
     everyone_moving: "Alle fahren.", none_stuck: "Kein blockiertes Fahrzeug.", all_good: "Alles läuft.", stuck_n: "{n} Messungen bei 0", idle_days: "{n} T. stehend",
     no_line: "ohne Linie", stopped: "angehalten", seen_n: "{n}× gesehen", new: "neu", since: "seit {ago}", stop_n: "Halt {n}", units_n: "{n} Einheiten", by_id: "durch #{id}",
     state_cond: "{n} % Zustand",
@@ -620,6 +624,7 @@ window.I18N = {
   },
 
   pt: {
+    feat_n_slow: "Linhas, estações, cidades, indústrias", feat_d_slow: "Todas as tabelas e cartões. Pausado: mostram a última coleta.", feat_n_veh: "Veículos", feat_d_veh: "Posição, velocidade, carga e estado de cada veículo. Pausado: mostrados como estavam; câmera e comandos continuam funcionando.", paused_bar: "Pausado no jogo: {list}. As páginas mostram a última coleta.", paused_refresh: "Atualizar agora", paused_refreshing: "Atualizando...", feat_via_hint: "Mude aqui ou na janela Dashboard no jogo (botão na barra de baixo). Só para este jogo.",
     _locale: "pt-BR", _months: ["", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
     // top bar
     kpi_date: "Data", kpi_vehicles: "Veículos", kpi_fill: "Taxa de ocupação", kpi_maint: "Condição", kpi_alerts: "Alertas", kpi_transported: "Transportado", kpi_balance: "Saldo",
@@ -677,7 +682,7 @@ window.I18N = {
     fleet_in_service: "Frota em serviço", samples: "{n} amostras", by_carrier: "Por modal", alerts: "Alertas", none: "nenhum",
     fill_speed: "Taxa de ocupação e velocidade média", watch_idle: "Atenção", worn_first: "Desgaste — revisar primeiro",
     stuck_title: "Parados em trânsito", stuck_sub: "velocidade zero por > 20 s", lines_unhappy: "Linhas com mais insatisfeitos", lines_late: "Linhas com mais carga atrasada", lines_late_sub: "atrasada / entregue", lines_loaded: "Linhas mais movimentadas", stations_busy: "Estações mais cheias", stations_busy_sub: "aguardando / capacidade", export_errors: "Erros de exportação",
-    th_veh: "Veíc.", th_en_route: "Em trânsito", th_terminal: "Carregando", th_depot: "Depósito", th_fill: "Ocupação", th_cond: "Condição", th_avg_speed: "Vel. média", th_idle: "Travados", th_stuck_tip: "Em trânsito, mas parados (abaixo de 2 km/h): congestionamento, sinal, caminho bloqueado. Veículos carregando não contam. Clique num número para ver os veículos.", drill_clear: "Mostrar todos os veículos de novo", goto_line: "Abrir a linha", goto_station: "Abrir a estação",
+    th_veh: "Veíc.", th_en_route: "Em trânsito", th_terminal: "Carregando", th_depot: "Depósito", th_fill: "Ocupação", th_cond: "Condição", th_avg_speed: "Vel. média", th_idle: "Travados", th_stuck_tip: "Em trânsito, mas parados (abaixo de {v}): congestionamento, sinal, caminho bloqueado. Veículos carregando não contam. Clique num número para ver os veículos.", drill_clear: "Mostrar todos os veículos de novo", goto_line: "Abrir a linha", goto_station: "Abrir a estação",
     everyone_moving: "Todos em movimento.", none_stuck: "Nenhum veículo parado.", all_good: "Tudo certo.", stuck_n: "{n} amostras em 0", idle_days: "{n} d ocioso",
     no_line: "sem linha", stopped: "parado", seen_n: "visto {n}×", new: "novo", since: "há {ago}", stop_n: "parada {n}", units_n: "{n} unidades", by_id: "por #{id}",
     state_cond: "{n} % de condição",
@@ -788,6 +793,7 @@ window.I18N = {
    (载具, 线路, 车站, 车库...); everything else stays in English until a native speaker completes it (see README,
    "Translating"). Built on top of "en" so no key is ever missing. */
 window.I18N.zh = Object.assign({}, window.I18N.en, {
+  feat_n_slow: "线路、车站、城镇、工业", feat_d_slow: "所有表格和卡片。暂停：显示最后一次收集。", feat_n_veh: "载具", feat_d_veh: "每辆载具的位置、速度、装载和状态。暂停：显示最后的状态；镜头和指令仍可用。", paused_bar: "游戏中已暂停：{list}。页面显示最后一次收集。", paused_refresh: "立即刷新", paused_refreshing: "正在刷新...", feat_via_hint: "可在此处或游戏中的 Dashboard 窗口（底部栏按钮）切换。仅限本局。",
   sec_fold: "折叠此部分", sec_unfold: "展开此部分", sec_up: "上移", sec_down: "下移",
   map_theme_satellite: "卫星",
   range_title: "图表的时间范围：真实分钟，或模拟时间的月与年。X 轴为游戏时钟（一个财年 = 1460 秒模拟时间，与日历速度无关；日期可暂停而资金仍在流动）。每个存档只有一条时间线：读取较早的存档会移除其后记录的数据。",
@@ -809,7 +815,7 @@ window.I18N.zh = Object.assign({}, window.I18N.en, {
   fleet_in_service: "运营中的载具", by_carrier: "按运输方式", alerts: "警告", none: "无",
   fill_speed: "装载率与平均速度", watch_idle: "需关注", worn_first: "磨损 — 优先维护",
   stuck_title: "途中停滞", stuck_sub: "速度为零超过 20 秒", lines_unhappy: "乘客最不满的线路", lines_late: "货物延误最多的线路", lines_late_sub: "延误 / 已送达", lines_loaded: "最繁忙的线路", stations_busy: "最繁忙车站", stations_busy_sub: "等待 / 容量", export_errors: "导出错误",
-  th_veh: "载具", th_en_route: "在途", th_terminal: "装卸中", th_depot: "车库", th_fill: "装载", th_cond: "状况", th_avg_speed: "平均速度", th_idle: "停滞", th_stuck_tip: "在途但静止（低于 2 km/h）：堵车、信号、道路受阻。装卸中的载具不计入。点击数字查看载具。", drill_clear: "重新显示所有载具", goto_line: "打开线路", goto_station: "打开车站",
+  th_veh: "载具", th_en_route: "在途", th_terminal: "装卸中", th_depot: "车库", th_fill: "装载", th_cond: "状况", th_avg_speed: "平均速度", th_idle: "停滞", th_stuck_tip: "在途但静止（低于 {v}）：堵车、信号、道路受阻。装卸中的载具不计入。点击数字查看载具。", drill_clear: "重新显示所有载具", goto_line: "打开线路", goto_station: "打开车站",
   everyone_moving: "所有载具都在运行。", none_stuck: "没有停滞的载具。", all_good: "一切正常。", no_line: "无线路", stopped: "已停止", new: "新",
   samples: "{n} 个样本", stuck_n: "{n} 个样本为 0", idle_days: "闲置 {n} 天", state_cond: "状况 {n} %", samples_range: "{n} 个点 · {r}", dur_s: "{n} 秒", dur_m: "{n} 分钟", dur_h: "{n} 小时",
   range: { run: "自开始运行", "1gm": "1 个月", "1gy": "1 年", "5gy": "5 年", all: "全部" }, range_run_title: "自游戏上次开始运行以来（暂停或读档之后）：上一次改动是否划算？",

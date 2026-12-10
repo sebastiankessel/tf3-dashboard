@@ -151,7 +151,9 @@ body.layout-dragging .panels > .card.dragging { opacity: .85; box-shadow: 0 12px
 .hidden-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
 .hidden-bar .chip.restore { cursor: pointer; font: inherit; font-size: 12px; padding: 3px 9px; }
 .hidden-bar .chip.restore:hover { border-color: var(--accent); color: var(--text); }
-.card.sticky { position: sticky; top: 0; max-height: calc(100vh - 230px); overflow: auto; }
+.card.sticky { position: sticky; top: 0; max-height: calc(100vh - 230px); overflow: auto; overscroll-behavior: contain; }
+/* the wheel stays in the scroller under the mouse: at the end of a list it no longer scrolls the page and the detail pane with it */
+.tablecard, .card.sized { overscroll-behavior: contain; }
 .alerts.tall { max-height: 300px; }
 
 /* empty-database checklist */
@@ -585,7 +587,8 @@ img.modelimg.lg { height: 40px; max-width: 80px; }
 .consist img { height: 30px; width: auto; object-fit: contain; display: block; }
 .consist.lg img { height: 40px; }
 .consist img.rev { transform: scaleX(-1); }
-.consist-row { margin: 4px 0 8px; padding: 6px 8px; background: var(--panel2); border-radius: 6px; overflow-x: auto; }
+/* flex: none: in the detail card (a flex column with a max height) the row was squeezed below the images' height */
+.consist-row { flex: none; margin: 4px 0 8px; padding: 6px 8px; background: var(--panel2); border-radius: 6px; overflow-x: auto; }
 
 /* line stops editor */
 h2 .hright { margin-left: auto; font-weight: normal; }
