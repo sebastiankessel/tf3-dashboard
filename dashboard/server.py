@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "0.24.1"  # companion version (semver); build_release.py reads this line
+VERSION = "0.26.0"  # companion version (semver); build_release.py reads this line
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "collector"))
@@ -161,6 +161,7 @@ def write_command(cmd: str, args: dict) -> dict:
 _activity_seq = [0]
 
 
+INTERVALS = {"interval_fast": (1, 2, 5, 10), "interval_slow": (10, 30, 60, 120)}
 FEATS = ("feat_slow", "feat_vehicles", "feat_geo", "feat_heightmap", "feat_line_paths", "feat_catalogue", "feat_journal", "feat_overlength")
 
 
@@ -185,6 +186,8 @@ def write_activity(line=None, quiet=False, town=None, features=None, refresh=Fal
         # Timing only, never the game: no "Permit game control" needed
         if isinstance(features, dict):
             f = {k: v for k, v in features.items() if k in FEATS and isinstance(v, bool)}
+            # mod rev 35: export intervals for this game, one of the choices of the mod settings
+            f.update({k: v for k, v in features.items() if v in INTERVALS.get(k, ()) and not isinstance(v, bool)})
             if f:
                 hint["features"] = f
         if refresh is True:
@@ -840,7 +843,7 @@ def api_line_history(q: dict) -> dict:
     hist.reverse()
     _stamp(hist)
     # vehicles currently assigned to this line (latest snapshot) with the name of their next stop
-    veh = rows(f"""SELECT v.vehicle_id, v.name, v.carrier, v.icon_type, v.model, v.model_key, v.parts, v.capacity, v.purchase_time, v.lifespan, vs.state, vs.speed_ms, vs.load, vs.maintenance,
+    veh = rows(f"""SELECT v.vehicle_id, v.name, v.carrier, v.icon_type, v.model, v.model_key, v.parts, v.capacity, v.purchase_time, v.lifespan, v.purchase_date, vs.state, vs.speed_ms, vs.load, vs.maintenance,
                   vs.stop_index, vs.no_path, vs.user_stopped, vs.days_in_depot, vs.days_at_terminal, st.name AS stop_name
                   FROM vehicle v JOIN vehicle_state vs ON vs.vehicle_id=v.vehicle_id
                   LEFT JOIN line_stop st ON st.game_id=v.game_id AND st.line_id=vs.line_id AND st.stop_index=vs.stop_index+1  -- game stopIndex is 0-based, line_stop is 1-based
@@ -1040,7 +1043,7 @@ def _cargo_on_board(gid: int, rows_: list[dict]) -> None:
 
 def api_vehicles(q: dict) -> dict:
     gid = _gid()
-    veh = rows(f"""SELECT v.vehicle_id, v.name, v.carrier, v.capacity, v.capacities, v.icon_type, v.model, v.model_key, v.parts, v.purchase_time, v.lifespan, vs.*, l.name AS line_name, t.name AS town_name
+    veh = rows(f"""SELECT v.vehicle_id, v.name, v.carrier, v.capacity, v.capacities, v.icon_type, v.model, v.model_key, v.parts, v.purchase_time, v.lifespan, v.purchase_date, vs.*, l.name AS line_name, t.name AS town_name
                   FROM vehicle v JOIN vehicle_state vs ON vs.vehicle_id=v.vehicle_id
                   LEFT JOIN line l ON l.game_id=v.game_id AND l.line_id=vs.line_id
                   LEFT JOIN town t ON t.game_id=v.game_id AND t.town_id=vs.closest_town
@@ -1052,12 +1055,19 @@ def api_vehicles(q: dict) -> dict:
 
 
 def _ages(gid: int, veh: list) -> None:
-    """age = game time now - purchase time, as the Age column of the game's line window (mod rev 34+, else None)."""
-    last = one("SELECT MAX(game_time_ms) AS t FROM snapshot WHERE game_id=?", (gid,))
-    now = last["t"] if last else None
+    """age in calendar months, as the Age column of the game's line window: today's date minus the purchase date
+    (mod rev 35+). Game time cannot be used: it runs faster than the calendar when the calendar speed is lowered.
+    lifespan is game time at the default calendar speed (1 year = 365.25 days of 4000 ms, the game's getLifespan: 29220000 = 20 years) -> months."""
+    last = one("SELECT year, month, day FROM snapshot WHERE game_id=? ORDER BY snapshot_id DESC LIMIT 1", (gid,))
     for v in veh:
-        pt = v.get("purchase_time")
-        v["age"] = now - pt if now is not None and pt is not None else None
+        v["age"] = None
+        pd, ls = v.pop("purchase_date", None), v.get("lifespan")
+        v["lifespan"] = ls / 1461000 * 12 if ls else None
+        if not (pd and last and last["year"]):
+            continue
+        y, m, d = (int(x) for x in pd.split("-"))
+        months = (last["year"] - y) * 12 + (last["month"] - m) - (1 if last["day"] < d else 0)
+        v["age"] = max(0, months)
 
 
 def api_towns(q: dict) -> dict:
@@ -2577,6 +2587,9 @@ def mod_copies(latest: dict | None) -> dict:
         for d in Path(g["modio_root"]).glob("*"):
             if (d / "mod.json").is_file() and '"tf3_dashboard_export"' in (d / "mod.json").read_text(encoding="utf-8", errors="replace"):
                 hub = _mod_rev(d)
+    # a Mod Hub copy sits in mod.io/<game>/mods/<mod id>/, so the log names that folder, never tf3_dashboard_export
+    if loaded is None and g.get("mod_source") == "mod.io":
+        loaded = hub
     gh_rev = (latest or {}).get("mod_rev")
     return {"mod_loaded_rev": loaded, "mod_latest_rev": gh_rev, "mod_hub_rev": hub, "mod_local_dir": local_dir,
             "mod_is_local": is_local, "mod_url": (latest or {}).get("url"),
@@ -2616,8 +2629,140 @@ def api_diag(q: dict) -> dict:
     return d
 
 
+# ---------------------------------------------------------------- notes (one plain text file, one note per line)
+# Notes tab. Each note is one line: "YYYY-MM-DD HH:MM | save name | text". The file is the whole database: open it in
+# any editor, sync it, let another tool read it. Default <program folder>/notes/notes.txt; the Notes tab ("Change
+# location") or config.json "notes_file" moves it.
+NOTES_MAX_CHARS = 2000
+_notes_lock = threading.Lock()
+_NOTE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| (.*?) \| (.*)$")
+_NOTE_RE2 = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| (.*)$")  # a hand-written "time | text" line
+
+
+def notes_path() -> Path:
+    cfg = tf3paths.load_config().get("notes_file")
+    if isinstance(cfg, str) and cfg.strip():
+        return Path(os.path.expandvars(os.path.expanduser(cfg.strip())))
+    return tf3paths.DATA_DIR / "notes" / "notes.txt"
+
+
+def _read_note_lines() -> list[str]:
+    try:
+        raw = notes_path().read_text(encoding="utf-8-sig", errors="replace")  # -sig: Notepad may add a BOM
+    except FileNotFoundError:
+        return []
+    return [ln.rstrip("\r") for ln in raw.split("\n") if ln.strip()]
+
+
+def api_notes(_q=None) -> dict:
+    p = notes_path()
+    with _notes_lock:
+        lines = _read_note_lines()
+        try:
+            mtime = p.stat().st_mtime
+        except OSError:
+            mtime = None
+    out = []
+    for i, ln in enumerate(lines):
+        m = _NOTE_RE.match(ln)
+        if m:
+            when, save, text = m.groups()
+        else:
+            m2 = _NOTE_RE2.match(ln)
+            when, save, text = (m2.group(1), "", m2.group(2)) if m2 else ("", "", ln)
+        out.append({"i": i, "raw": ln, "time": when, "save": save, "text": text})
+    return {"file": str(p), "mtime": mtime, "count": len(out), "notes": out[-5000:]}
+
+
+def add_note(body: dict) -> dict:
+    text = " ".join(str(body.get("text", "")).split())  # one line: newlines and tabs become spaces
+    if not text:
+        raise ValueError("empty note")
+    if len(text) > NOTES_MAX_CHARS:
+        raise ValueError(f"note too long (max {NOTES_MAX_CHARS} characters)")
+    save = " ".join(str(body.get("save") or "").replace("|", "/").split())[:120]
+    line = f"{datetime.datetime.now():%Y-%m-%d %H:%M} | {save} | {text}"
+    p = notes_path()
+    with _notes_lock:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        need_nl = False
+        try:
+            if p.stat().st_size > 0:
+                with open(p, "rb") as f:
+                    f.seek(-1, os.SEEK_END)
+                    need_nl = f.read(1) != b"\n"  # a hand-edited file may lack the final newline
+        except FileNotFoundError:
+            pass
+        with open(p, "a", encoding="utf-8", newline="\n") as f:
+            f.write(("\n" if need_nl else "") + line + "\n")
+    return {"note": line}
+
+
+def delete_note(body: dict) -> dict:
+    try:
+        i = int(body.get("i"))
+    except (TypeError, ValueError):
+        raise ValueError("bad note index")
+    raw = str(body.get("raw", ""))
+    p = notes_path()
+    with _notes_lock:
+        lines = _read_note_lines()
+        if not (0 <= i < len(lines)) or lines[i] != raw:  # the file was edited meanwhile: never delete the wrong line
+            raise ValueError("the notes file changed, reload and try again")
+        del lines[i]
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text("".join(ln + "\n" for ln in lines), encoding="utf-8", newline="\n")
+        os.replace(tmp, p)
+    return {"deleted": raw}
+
+
+def _config_write(updates: dict) -> None:
+    """Merge into config.json without losing its other keys. A config.json that does not parse is never overwritten."""
+    cfgp = tf3paths.CONFIG
+    cfg: dict = {}
+    if cfgp.exists():
+        try:
+            with open(cfgp, encoding="utf-8-sig") as f:
+                cfg = json.load(f)
+            if not isinstance(cfg, dict):
+                raise ValueError("not an object")
+        except (OSError, ValueError):
+            raise ValueError("config.json is not valid JSON: fix or remove it first")
+    cfg.update(updates)
+    tmp = cfgp.with_name(cfgp.name + ".tmp")
+    tmp.write_text(json.dumps(cfg, indent=4, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")  # no BOM
+    os.replace(tmp, cfgp)
+
+
+def set_notes_location(body: dict) -> dict:
+    raw = str(body.get("path") or "").strip().strip('"')
+    if not raw:
+        raise ValueError("empty path")
+    new = Path(os.path.expandvars(os.path.expanduser(raw)))
+    if not new.is_absolute():
+        raise ValueError("give a full path, for example C:\\Users\\you\\Documents\\TF3-Notes\\notes.txt")
+    if new.suffix.lower() != ".txt":
+        raise ValueError("the file name must end in .txt")
+    if new.is_dir():
+        raise ValueError("that path is a folder: add a file name such as notes.txt")
+    old = notes_path()
+    with _notes_lock:
+        try:
+            new.parent.mkdir(parents=True, exist_ok=True)
+            with open(new, "a", encoding="utf-8"):  # creates it empty when new, and proves we can write there
+                pass
+            copied = False
+            if new != old and old.is_file() and new.stat().st_size == 0:
+                shutil.copyfile(old, new)  # the old file stays where it is
+                copied = True
+        except OSError as e:
+            raise ValueError(f"cannot use that location: {e}")
+        _config_write({"notes_file": str(new)})
+    return {"file": str(new), "copied": copied}
+
+
 ROUTES = {
-    "/api/overview": api_overview, "/api/cost": api_cost, "/api/finance": api_finance, "/api/journal": api_journal, "/api/alerts": api_alerts, "/api/lines": api_lines,
+    "/api/notes": api_notes, "/api/overview": api_overview, "/api/cost": api_cost, "/api/finance": api_finance, "/api/journal": api_journal, "/api/alerts": api_alerts, "/api/lines": api_lines,
     "/api/line_history": api_line_history, "/api/vehicles": api_vehicles, "/api/fleet": api_fleet, "/api/vehicle_history": api_vehicle_history, "/api/towns": api_towns,
     "/api/town_history": api_town_history, "/api/industries": api_industries, "/api/industry_history": api_industry_history, "/api/stations": api_stations,
     "/api/station_history": api_station_history, "/api/depots": api_depots, "/api/map": api_map, "/api/map_cargo": api_map_cargo, "/api/geo": api_geo, "/api/heightmap": api_heightmap, "/api/line_paths": api_line_paths, "/api/distance": api_distance, "/api/travellings": api_travellings, "/api/diag": api_diag, "/api/views": api_views,
@@ -2756,7 +2901,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
-        if u.path not in ("/api/cmd", "/api/activity", "/api/views", "/api/travellings", "/api/keyframes", "/api/backup", "/api/restore", "/api/select_game", "/api/forget_game"):
+        if u.path not in ("/api/cmd", "/api/activity", "/api/views", "/api/travellings", "/api/keyframes", "/api/backup", "/api/restore", "/api/select_game", "/api/forget_game", "/api/note_add", "/api/note_delete", "/api/notes_location"):
             self._send(404, b"not found", "text/plain")
             return
         # local only: never accept commands from another host, nor from another site open in the local browser
@@ -2790,8 +2935,8 @@ class Handler(BaseHTTPRequestHandler):
                 res = (edit_views if u.path == "/api/views" else edit_travellings)(body if isinstance(body, dict) else {})
                 self._send(200, json.dumps({"ok": True, **res}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
                 return
-            if u.path in ("/api/backup", "/api/restore", "/api/select_game", "/api/forget_game", "/api/keyframes"):
-                fn = {"/api/backup": make_backup, "/api/restore": restore_backup, "/api/select_game": select_game, "/api/forget_game": forget_game, "/api/keyframes": write_keyframes}[u.path]
+            if u.path in ("/api/backup", "/api/restore", "/api/select_game", "/api/forget_game", "/api/keyframes", "/api/note_add", "/api/note_delete", "/api/notes_location"):
+                fn = {"/api/backup": make_backup, "/api/restore": restore_backup, "/api/select_game": select_game, "/api/forget_game": forget_game, "/api/keyframes": write_keyframes, "/api/note_add": add_note, "/api/note_delete": delete_note, "/api/notes_location": set_notes_location}[u.path]
                 res = fn(body if isinstance(body, dict) else {})
                 self._send(200, json.dumps({"ok": True, **res}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
                 return

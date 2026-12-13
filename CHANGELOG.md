@@ -2,6 +2,23 @@
 
 Mod revision and companion version are released together (see README, Install). Public notes on mod.io carry the latest entry only.
 
+## Companion 0.26.0 - 13 December 2026 (mod revision 35.1, unchanged)
+
+- New Notes tab, contributed by Maverick_Mach10: type a note and press Enter. One line per note in a plain text file, with date, time and save name. Delete, filter, Copy all, Export to .txt. "Change location" moves the file anywhere and copies your notes there. Edits made to the file by hand show up in the tab. In all six languages.
+- Update the companion only: the mod does not change.
+
+## Companion 0.25.1 - 13 December 2026 (mod revision 35.1)
+
+- Mod revision 35.1: the two export intervals are buttons instead of sliders in the mod settings. The game kept the slow slider on its default (30 s) whatever was chosen at load; the buttons carry the choice. Same choices and defaults.
+- The bar announcing a newer mod revision on GitHub now also shows when the game runs the Mod Hub copy of the mod. In 0.24.1 and 0.25.0 it only showed for copies installed by hand, so most players never saw it. Update the companion only.
+
+## Companion 0.25.0 - 13 December 2026 (mod revision 35)
+
+- Export intervals switchable during the game (mod revision 35): the fast export (1 / 2 / 5 / 10 s) and the slow sections (10 / 30 / 60 / 120 s) change from the Dashboard window in the game or from Settings in the dashboard, like the pauses. For this game only, nothing goes into the savegame; the mod settings give the starting value. The window's Settings card shows "at load -> now" when a value was switched. No "Permit game control" needed. Thanks to bottle405 for the report.
+- Settings, "What the mod collects": Running / Paused buttons as in the game window, and they follow pauses made in the game while the settings are open.
+- Vehicle age (mod revision 35): counted in calendar months from the purchase date, as the game's line window does. Thanks to Reichsbierminister for the report.
+- Interval settings chosen at load: the mod also accepts the value itself, not only its position (some choices fell back to 2 s / 30 s).
+
 ## Companion 0.24.1 - 12 December 2026 (mod revision 34, unchanged)
 
 - New mod revision not yet in the Mod Hub: when the latest GitHub release holds a newer mod revision than the one the game runs (for example while mod.io is still approving it), a bar explains how to install it by hand: download tf3_dashboard_export-rev<N>.zip, extract it so that mod.json sits directly in <userdata>/mods/tf3_dashboard_export, restart the game. The Mod Hub subscription can stay: the game picks that copy. Nothing is downloaded or installed for you.

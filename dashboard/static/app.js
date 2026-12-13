@@ -613,6 +613,7 @@ const rgbLit = (r, g, b, minY = 0.42) => {
     $$(".tab").forEach(tb => tb.classList.toggle("active", tb.id === "tab-" + name));
     state.tab = name;
     if (push) pushNav();
+    if (name === "notes") { renderNotes(); setTimeout(() => { const i = $("#note-input"); if (i && state.tab === "notes") i.focus(); }, 0); }  // at once and ready to type: needs no game data
     if (name === "mechanics") renderWiki();  // at once, not after the refresh: the wiki does not need the companion server up
     refresh(true);
   }
@@ -970,7 +971,8 @@ const rgbLit = (r, g, b, minY = 0.42) => {
   // vehicle age as the game's line window: years and months, tooltip "x % of lifetime (y remaining)" or "lifetime reached"
   function vehAge(v) {
     if (v.age == null) return "-";
-    const Y = 365 * 4 * 1000, ym = ms => { const m = Math.max(0, Math.floor(ms / (Y / 12))); return m >= 12 ? `${t("sim_years", { n: Math.floor(m / 12) })}${m % 12 ? " " + t("sim_months", { n: m % 12 }) : ""}` : t("sim_months", { n: m }); };
+    // age and lifespan in calendar months (server)
+    const ym = mo => { const m = Math.max(0, Math.floor(mo)); return m >= 12 ? `${t("sim_years", { n: Math.floor(m / 12) })}${m % 12 ? " " + t("sim_months", { n: m % 12 }) : ""}` : t("sim_months", { n: m }); };
     const tip = v.lifespan ? (v.age < v.lifespan ? t("age_tip", { p: Math.floor(100 * v.age / v.lifespan), r: ym(v.lifespan - v.age) }) : t("age_reached")) : "";
     return `<span class="${v.lifespan && v.age >= v.lifespan ? "mneg" : ""}" title="${esc(tip)}">${ym(v.age)}</span>`;
   }
@@ -1144,7 +1146,7 @@ const rgbLit = (r, g, b, minY = 0.42) => {
       const seen = new Set();
       (v.parts || "").split(",").filter(Boolean).forEach(p => {
         const k = p.replace(/^-/, ""); let r = g.get(k);
-        if (!r) { const m = byKey.get(k) || {}; r = { key: k, model_key: k, model: m.name || k, carrier: m.carrier || v.carrier, category: m.category || "", year_to: m.year_to, caps: m.capacities || {}, n: 0, consists: 0, age: null, lifespan: m.lifespan != null ? m.lifespan * 1000 : null }; g.set(k, r); }
+        if (!r) { const m = byKey.get(k) || {}; r = { key: k, model_key: k, model: m.name || k, carrier: m.carrier || v.carrier, category: m.category || "", year_to: m.year_to, caps: m.capacities || {}, n: 0, consists: 0, age: null, lifespan: m.lifespan != null ? m.lifespan * 1000 / 1461000 * 12 : null }; g.set(k, r); }
         r.n++;
         if (!seen.has(k)) { seen.add(k); r.consists++; if (v.age != null && (r.age == null || v.age > r.age)) r.age = v.age; }
       });
@@ -2779,7 +2781,7 @@ const rgbLit = (r, g, b, minY = 0.42) => {
       try { const r = await fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ features: f }) }); return (await r.json()).ok === true; } catch (e) { return false; }
     }
     let ok = true;
-    for (const [k, v] of Object.entries(f)) if (!FEAT_NEW[k]) ok = (await cmdAndWait("set_feature", { feature: k, on: v })) && ok;
+    for (const [k, v] of Object.entries(f)) if (!FEAT_NEW[k] && typeof v === "boolean") ok = (await cmdAndWait("set_feature", { feature: k, on: v })) && ok;
     return ok;
   }
   function featsHtml(f) {
@@ -2789,15 +2791,22 @@ const rgbLit = (r, g, b, minY = 0.42) => {
     return head + `<p class="setnote">${esc(t(featRev33(f) ? "feat_via_hint" : "feat_hint"))}</p>` + (off ? `<div class="cmdhint">${ico("alert", "sm")}<span>${esc(t("feat_cmd_off"))}</span></div>` : "") +
       `<div class="feats">${FEATS.filter(k => k in f.on).map(k => {
         const on = f.on[k] !== false, par = !f.param || f.param[k] !== false;
-        return `<label class="feat${on ? "" : " is-off"}"><input type="checkbox" data-feat="${k}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>
-          <span><b>${esc(featName(k))}</b>${on !== par ? ` <span class="muted">${esc(t(par ? "feat_live_off" : "feat_live_on"))}</span>` : ""}<br><span class="muted">${esc(featDesc(k))}</span></span></label>`;
-      }).join("")}</div>`;
+        return `<div class="feat${on ? "" : " is-off"}"><button class="btn sm feat-btn${on ? " on" : ""}" data-feat="${k}" data-on="${on ? 1 : 0}" ${off ? "disabled" : ""}>${esc(t(on ? "feat_running" : "feat_paused"))}</button>
+          <span><b>${esc(featName(k))}</b>${on !== par ? ` <span class="muted">${esc(t(par ? "feat_live_off" : "feat_live_on"))}</span>` : ""}<br><span class="muted">${esc(featDesc(k))}</span></span></div>`;
+      }).join("")}</div>` + (f.iv ? `<div class="feats">${IVS.map(([k, vals]) => f.iv[k] == null ? "" : `<div class="feat"><span><b>${esc(t("iv_" + k))}</b>${f.ivp && f.ivp[k] !== f.iv[k] ? ` <span class="muted">${esc(t("feat_live_iv"))}</span>` : ""}</span>
+          <span class="iv-btns">${vals.map(v => `<button class="btn sm feat-btn${v === f.iv[k] ? " on" : ""}" data-iv="${k}" data-v="${v}" ${off ? "disabled" : ""}>${v} s</button>`).join("")}</span></div>`).join("")}</div>` : "");
   }
+  const IVS = [["interval_fast", [1, 2, 5, 10]], ["interval_slow", [10, 30, 60, 120]]];
   function bindFeats(el) {
-    $$("input[data-feat]", el).forEach(inp => inp.addEventListener("change", async () => {
+    $$("button[data-iv]", el).forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      await setFeats({ [b.dataset.iv]: Number(b.dataset.v) });
+      setTimeout(() => { if ($("#settings").classList.contains("open")) renderCost(); }, 3000);
+    }));
+    // buttons as the game's Dashboard window: "Running" / "Paused", the state comes back with the next live.lua
+    $$("button[data-feat]", el).forEach(inp => inp.addEventListener("click", async () => {
       inp.disabled = true;
-      const ok = await setFeats({ [inp.dataset.feat]: inp.checked });
-      if (!ok) inp.checked = !inp.checked;
+      await setFeats({ [inp.dataset.feat]: inp.dataset.on !== "1" });
       setTimeout(() => { if ($("#settings").classList.contains("open")) renderCost(); }, 3000);  // the next live.lua carries the new state
     }));
   }
@@ -2956,7 +2965,10 @@ const rgbLit = (r, g, b, minY = 0.42) => {
   let refreshAsked = 0;
   function renderPaused(o) {
     const bar = $("#paused-bar"); if (!bar) return;
+    const was = JSON.stringify(state.feats && [state.feats.on, state.feats.iv]);
     state.feats = o && o.features;
+    // a switch flipped in the game (or by another tab): the open settings follow
+    if (was !== JSON.stringify(state.feats && [state.feats.on, state.feats.iv]) && $("#settings").classList.contains("open")) renderCost();
     const f = state.feats, off = f && f.on ? PAUSE_BAR.filter(k => f.on[k] === false && (!f.param || f.param[k] !== false)) : [];
     bar.style.display = off.length ? "" : "none";
     if (!off.length) return;
@@ -3954,7 +3966,90 @@ const rgbLit = (r, g, b, minY = 0.42) => {
   }
 
   // ------------------------------------------------------------ refresh loop
-  const RENDER = { overview: renderOverview, lines: renderLines, vehicles: renderVehicles, towns: renderTowns, industries: renderIndustries, stations: renderStations, map: renderMap, finance: renderFinance, mechanics: renderWiki };
+  // ------------------------------------------------------------ Notes tab (one plain text file, one note per line)
+  // The file is the database (server.py: notes): the list is re-read on every refresh and redrawn only when the file
+  // changed, so a note added by hand in the file (or by another tool) shows up here, and the input box is never touched.
+  const notes = { wired: false, sig: null, list: [], file: "" };
+  const noteStatus = (msg, bad) => { const s = $("#note-status"); s.textContent = msg || ""; s.className = "cmdstatus" + (bad ? " bad" : ""); };
+  const noteSaveName = () => { const el = $("#brand-save"); return el && !el.hidden ? $("span", el).textContent : ""; };
+  async function notePost(path, body) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  function noteDraw() {
+    const q = ($("#note-filter").value || "").trim().toLowerCase();
+    const rows = notes.list.slice().reverse().filter(n => !q || n.raw.toLowerCase().includes(q));
+    $("#note-list").innerHTML = rows.length
+      ? rows.map(n => `<div class="noterow"><span class="nt">${esc(n.time)}</span><span class="ns">${esc(n.save)}</span><span class="nx">${esc(n.text)}</span><button class="btn sm" data-del="${n.i}" title="${esc(t("notes_delete"))}" aria-label="${esc(t("notes_delete"))}">&times;</button></div>`).join("")
+      : `<div class="muted">${esc(t(notes.list.length ? "notes_nomatch" : "notes_empty"))}</div>`;
+  }
+  async function noteAdd() {
+    const inp = $("#note-input"), text = inp.value.trim(); if (!text) return;
+    try {
+      await notePost("/api/note_add", { text, save: noteSaveName() });
+      inp.value = ""; noteStatus(t("notes_saved")); notes.sig = null; renderNotes();
+    } catch (e) { noteStatus(t("notes_err", { msg: e.message }), true); }  // the text stays in the box
+  }
+  const noteText = () => notes.list.map(n => n.raw).join("\n") + (notes.list.length ? "\n" : "");
+  async function noteCopy() {
+    const txt = noteText(); if (!txt) { noteStatus(t("notes_empty")); return; }
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) {  // no clipboard API (insecure origin, permission): the old way
+      const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (e2) { /* ignore */ } ta.remove();
+      if (!ok) { noteStatus(t("notes_err", { msg: "the browser refused to copy" }), true); return; }
+    }
+    noteStatus(t("notes_copied", { n: notes.list.length }));
+  }
+  function noteExport() {
+    const txt = noteText(); if (!txt) { noteStatus(t("notes_empty")); return; }
+    const url = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "tf3-notes-" + new Date().toLocaleDateString("sv-SE") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    noteStatus(t("notes_exported", { n: notes.list.length }));
+  }
+  function noteLocShow(on) {
+    $("#note-locedit").hidden = !on;
+    if (on) { const i = $("#note-locinput"); i.value = notes.file; i.focus(); i.select(); }
+  }
+  async function noteLocSave() {
+    const path = $("#note-locinput").value.trim(); if (!path) return;
+    try {
+      const j = await notePost("/api/notes_location", { path });
+      noteLocShow(false); noteStatus(t(j.copied ? "notes_loc_copied" : "notes_loc_done")); notes.sig = null; renderNotes();
+    } catch (e) { noteStatus(t("notes_err", { msg: e.message }), true); }
+  }
+  function noteWire() {
+    if (notes.wired) return; notes.wired = true;
+    $("#note-add").addEventListener("click", noteAdd);
+    $("#note-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); noteAdd(); } });
+    $("#note-filter").addEventListener("input", noteDraw);
+    $("#note-copy").addEventListener("click", noteCopy);
+    $("#note-export").addEventListener("click", noteExport);
+    $("#note-loc").addEventListener("click", () => noteLocShow($("#note-locedit").hidden));
+    $("#note-locsave").addEventListener("click", noteLocSave);
+    $("#note-loccancel").addEventListener("click", () => noteLocShow(false));
+    $("#note-locinput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); noteLocSave(); } else if (e.key === "Escape") noteLocShow(false); });
+    $("#note-list").addEventListener("click", async e => {
+      const b = e.target.closest("[data-del]"); if (!b) return;
+      const n = notes.list.find(x => String(x.i) === b.dataset.del); if (!n) return;
+      try { await notePost("/api/note_delete", { i: n.i, raw: n.raw }); noteStatus(""); notes.sig = null; renderNotes(); }
+      catch (err) { noteStatus(t("notes_err", { msg: err.message }), true); renderNotes(); }
+    });
+  }
+  async function renderNotes() {
+    noteWire();
+    try {
+      const j = await api("/api/notes");
+      notes.file = j.file; $("#note-file").textContent = t("notes_file", { path: j.file });
+      const sig = j.mtime + ":" + j.count;
+      if (sig !== notes.sig) { notes.sig = sig; notes.list = j.notes; noteDraw(); }
+    } catch (e) { noteStatus(t("notes_err", { msg: e.message }), true); }
+  }
+
+  const RENDER = { overview: renderOverview, lines: renderLines, vehicles: renderVehicles, towns: renderTowns, industries: renderIndustries, stations: renderStations, map: renderMap, finance: renderFinance, mechanics: renderWiki, notes: renderNotes };
   let busy = false, again = false;
   // A pointer button held down = the user is mid-click. Re-rendering now would swap the element under
   // the pointer between mousedown and mouseup and the browser would drop the click (one had to click twice).
@@ -3973,6 +4068,7 @@ const rgbLit = (r, g, b, minY = 0.42) => {
     try {
       const o = await renderTop(); gotFirst = true;
       if (o && RENDER[state.tab]) await RENDER[state.tab](o);
+      else if (!o && state.tab === "notes") await renderNotes();  // notes need no game data: keep them live when the database is empty
     } catch (e) {
       // the server is not answering. Right after run_dashboard.cmd this is normal for up to ~40 s (first start extracts
       // the game's icons): say "starting" and retry fast rather than a red error nobody asked for
